@@ -197,8 +197,23 @@ function decryptToken(ciphertext: string): string {
   return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
 }
 
+// Sem 0/O e 1/I para não confundir na hora de digitar. 32 símbolos: byte % 32 é uniforme.
+const TOKEN_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
 function createPickupToken(): string {
-  return `CTRL-${randomBytes(24).toString("base64url").toUpperCase()}`;
+  const code = Array.from(randomBytes(8), byte => TOKEN_ALPHABET[byte % TOKEN_ALPHABET.length]).join("");
+  return `CTRL-${code.slice(0, 4)}-${code.slice(4)}`;
+}
+
+function previewToken(token: string): string {
+  return `CTRL-••••-••${token.slice(-2)}`;
+}
+
+/** Aceita o token curto com ou sem "CTRL" e traços; tokens antigos passam sem alteração. */
+export function normalizePickupToken(raw: string): string {
+  const value = raw.replace(/\s+/g, "").toUpperCase();
+  const short = /^(?:CTRL-?)?([A-HJ-NP-Z2-9]{4})-?([A-HJ-NP-Z2-9]{4})$/.exec(value);
+  return short ? `CTRL-${short[1]}-${short[2]}` : value;
 }
 
 export async function ensureBusinessProfile(user: Pick<User, "openId" | "name" | "email">): Promise<BusinessProfile> {
@@ -320,7 +335,7 @@ export async function createOrder(profileId: string, input: {
     p_order_number: orderNumber,
     p_client_request_id: input.clientRequestId ?? randomBytes(16).toString("hex"),
     p_token_hash: hashToken(token),
-    p_token_preview: `${token.slice(0, 9)}••••${token.slice(-4)}`,
+    p_token_preview: previewToken(token),
     p_token_ciphertext: encryptToken(token),
     p_expires_at: expiresAt.toISOString(),
   });
@@ -371,8 +386,44 @@ export async function listPickupQueue() {
   return orders.map(order => ({ ...order, customer: profileById.get(order.customer_id) ?? null, items: items.filter(item => item.order_id === order.id) }));
 }
 
+/** Consulta o pedido de um token sem consumi-lo, para o atendente cobrar ou entregar. */
+export async function lookupPickup(profileId: string, rawToken: string) {
+  const tokens = await request<PickupTokenRow[]>("pickup_tokens", {
+    query: { token_hash: `eq.${hashToken(normalizePickupToken(rawToken))}`, select: "id,order_id,token_hash,token_preview,token_ciphertext,expires_at,used_at,revoked_at", limit: "1" },
+  });
+  const token = tokens[0];
+  const orders = token ? await request<OrderRow[]>("orders", {
+    query: { id: `eq.${token.order_id}`, select: "id,order_number,customer_id,status,payment_method,payment_status,total_cents", limit: "1" },
+  }) : [];
+  const order = orders[0];
+  if (!token || !order) {
+    await recordAudit({ actorId: profileId, action: "pickup.validation_failed", entityType: "pickup_token", outcome: "failure", metadata: { reason: "Token não encontrado" } });
+    return { found: false as const, reason: "Token não encontrado ou inválido" };
+  }
+  const [profiles, items] = await Promise.all([
+    request<Array<Pick<BusinessProfile, "full_name" | "email">>>("profiles", { query: { id: `eq.${order.customer_id}`, select: "full_name,email", limit: "1" } }),
+    request<Array<{ product_name: string; quantity: number }>>("order_items", { query: { order_id: `eq.${order.id}`, select: "product_name,quantity", order: "created_at.asc", limit: "100" } }),
+  ]);
+  const blockReason = token.used_at ? "Este token já foi utilizado"
+    : token.revoked_at ? "Este token foi substituído ou revogado"
+    : new Date(token.expires_at).getTime() < Date.now() ? "Este token expirou"
+    : order.status === "cancelled" ? "Pedido cancelado"
+    : order.status === "picked_up" ? "Pedido já retirado"
+    : null;
+  return {
+    found: true as const,
+    orderId: order.id,
+    orderNumber: order.order_number,
+    customerName: profiles[0]?.full_name || profiles[0]?.email || "Cliente",
+    items,
+    totalCents: order.total_cents,
+    paid: order.payment_status === "paid",
+    blockReason,
+  };
+}
+
 export async function validatePickup(profileId: string, rawToken: string) {
-  const candidate = rawToken.trim().toUpperCase();
+  const candidate = normalizePickupToken(rawToken);
   if (candidate.length < 12) {
     await recordAudit({ actorId: profileId, action: "pickup.validation_failed", entityType: "pickup_token", outcome: "failure", metadata: { reason: "Token incompleto" } });
     return { ok: false as const, reason: "Token incompleto" };
@@ -640,7 +691,7 @@ export async function rotatePickupToken(actorId: string, orderId: string) {
     p_actor_id: actorId,
     p_order_id: orderId,
     p_token_hash: hashToken(token),
-    p_token_preview: `${token.slice(0, 9)}••••${token.slice(-4)}`,
+    p_token_preview: previewToken(token),
     p_token_ciphertext: encryptToken(token),
     p_expires_at: expiresAt.toISOString(),
   });

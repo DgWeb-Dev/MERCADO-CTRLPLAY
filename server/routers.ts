@@ -23,6 +23,7 @@ import {
   listPickupQueue,
   listProducts,
   listProfiles,
+  lookupPickup,
   markNotificationRead,
   rotatePickupToken,
   setMarketSetting,
@@ -92,8 +93,14 @@ export const appRouter = router({
 
   operations: router({
     queue: employeeProcedure.query(() => listPickupQueue()),
+    lookupPickup: employeeProcedure
+      .input(z.object({ token: z.string().min(8).max(160) }))
+      .mutation(({ ctx, input }) => {
+        if (!ctx.user?.profileId) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Perfil operacional não está pronto" });
+        return lookupPickup(ctx.user.profileId, input.token);
+      }),
     validatePickup: employeeProcedure
-      .input(z.object({ token: z.string().min(12).max(160) }))
+      .input(z.object({ token: z.string().min(8).max(160) }))
       .mutation(async ({ ctx, input }) => {
         if (!ctx.user?.profileId) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Perfil operacional não está pronto" });
         return validatePickup(ctx.user.profileId, input.token);
