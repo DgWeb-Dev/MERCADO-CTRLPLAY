@@ -72,7 +72,7 @@ export default function AuthPage({ mode = "entry", notice }: AuthPageProps) {
 
   return (
     <main className="min-h-[100dvh] overflow-hidden bg-[#f4f8fc] text-slate-950">
-      <div className="mx-auto grid min-h-[100dvh] max-w-[1440px] lg:grid-cols-[minmax(0,1.1fr)_minmax(440px,0.9fr)]">
+      <div className="grid min-h-[100dvh] w-full lg:grid-cols-[minmax(0,1.1fr)_minmax(440px,0.9fr)]">
         <section className="relative flex flex-col justify-between overflow-hidden bg-[#082c52] px-6 py-5 text-white sm:px-10 lg:px-14 lg:py-7">
           <div className="absolute -right-28 top-20 h-80 w-80 rounded-full bg-[#0f5e98]/50 blur-3xl" />
           <div className="absolute -bottom-32 -left-28 h-96 w-96 rounded-full bg-[#f97316]/20 blur-3xl" />
