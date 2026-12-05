@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, ChevronRight, Clock3, CreditCard, Loader2, LockKeyhole, Minus, PackageCheck, Plus, RefreshCw, ShoppingBag, ShoppingCart, WalletCards, X } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { QrCode } from "@/components/QrCode";
 import { PortalShell, money } from "@/components/PortalShell";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
