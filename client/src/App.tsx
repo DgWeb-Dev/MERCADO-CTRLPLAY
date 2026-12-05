@@ -57,7 +57,7 @@ function AccessDenied({ title, text, actionLabel = "Ir para o início", onAction
 
 function Router() {
   const [location] = useLocation();
-  return <div key={location} className="route-transition min-h-screen">
+  return <div key={location} className="min-h-[100dvh] min-w-0">
     <Switch>
     <Route path="/" component={Home} />
     <Route path="/login" component={() => <AuthPage mode="login" />} />

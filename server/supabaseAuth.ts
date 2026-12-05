@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Application, Request, Response } from "express";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { sdk } from "./_core/sdk";
@@ -50,8 +50,8 @@ function readCredentials(req: Request) {
   return { email, password };
 }
 
-export function registerSupabaseAuthRoutes(app: Express) {
-  app.post("/api/auth/signup", async (req, res) => {
+export function registerSupabaseAuthRoutes(app: Application) {
+  app.post("/api/auth/signup", async (req: Request, res: Response) => {
     try {
       const { email, password } = readCredentials(req);
       const fullName = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 120) : "";
@@ -65,7 +65,7 @@ export function registerSupabaseAuthRoutes(app: Express) {
     }
   });
 
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", async (req: Request, res: Response) => {
     try {
       const { email, password } = readCredentials(req);
       const result = await supabaseAuthRequest("/token?grant_type=password", { email, password });

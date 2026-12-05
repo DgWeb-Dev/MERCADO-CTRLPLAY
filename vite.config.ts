@@ -2,6 +2,7 @@ import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { publicPlatformScript } from "./server/_core/publicConfig";
@@ -17,6 +18,7 @@ const MAX_LOG_SIZE_BYTES = 1 * 1024 * 1024; // 1MB per log file
 const TRIM_TARGET_BYTES = Math.floor(MAX_LOG_SIZE_BYTES * 0.6); // Trim to 60% to avoid constant re-trimming
 
 type LogSource = "browserConsole" | "networkRequests" | "sessionReplay";
+type AssetEmitter = { emitFile: (asset: { type: "asset"; fileName: string; source: string }) => void };
 
 function ensureLogDir() {
   if (!fs.existsSync(LOG_DIR)) {
@@ -98,7 +100,7 @@ function vitePluginManusDebugCollector(): Plugin {
 
     configureServer(server: ViteDevServer) {
       // POST /__manus__/logs: Browser sends logs (written directly to files)
-      server.middlewares.use("/__manus__/logs", (req, res, next) => {
+      server.middlewares.use("/__manus__/logs", (req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) => {
         if (req.method !== "POST") {
           return next();
         }
@@ -156,13 +158,13 @@ function vitePluginPublicPlatformConfig(): Plugin {
   return {
     name: "manus-public-platform-config",
     configureServer(server) {
-      server.middlewares.use("/api/platform/config.js", (_req, res) => {
+      server.middlewares.use("/api/platform/config.js", (_req: IncomingMessage, res: ServerResponse) => {
         res.setHeader("Content-Type", "application/javascript");
         res.setHeader("Cache-Control", "no-store");
         res.end(publicPlatformScript());
       });
     },
-    generateBundle() {
+    generateBundle(this: AssetEmitter) {
       this.emitFile({ type: "asset", fileName: "api/platform/config.js", source: publicPlatformScript() });
     },
   };
