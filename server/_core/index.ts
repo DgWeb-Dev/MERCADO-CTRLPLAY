@@ -1,25 +1,42 @@
-import "dotenv/config";
-import express, { type Application, type Request, type Response } from "express";
+import dotenv from "dotenv";
+import express, { type Application, type NextFunction, type Request, type Response } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
 import { registerSupabaseAuthRoutes } from "../supabaseAuth";
-import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+import { missingEnv, supabaseUrlIsValid } from "./env";
 import { serveStatic, setupVite } from "./vite";
+
+// Desenvolvimento local: carrega os arquivos de ambiente. Na Vercel eles não
+// existem e as variáveis vêm do painel (dotenv nunca sobrescreve o que já existe).
+for (const file of [".env.public.local", ".env.secrets.local", ".env"]) {
+  dotenv.config({ path: file, quiet: true });
+}
 
 export function createApiApp(): Application {
   const app = express();
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
-  app.get("/api/health", (_req: Request, res: Response) => res.json({ status: "ok" }));
-  app.get("/api/platform/config.js", (_req: Request, res: Response) => {
-    res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
+  app.disable("x-powered-by");
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ limit: "1mb", extended: true }));
+
+  // Saúde: só nomes de variáveis ausentes, nunca valores.
+  app.get("/api/health", (_req: Request, res: Response) => {
+    const missing = missingEnv();
+    const ready = missing.length === 0 && supabaseUrlIsValid();
+    res.set("Cache-Control", "no-store").json({ status: "ok", ready, missing });
   });
-  registerOAuthRoutes(app);
+
   registerSupabaseAuthRoutes(app);
   app.use("/api/trpc", createExpressMiddleware({ router: appRouter, createContext }));
+
+  // JSON malformado e erros inesperados sempre respondem JSON controlado.
+  app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status = (error as { status?: number; statusCode?: number })?.status ?? (error as { statusCode?: number })?.statusCode ?? 500;
+    const safeStatus = status >= 400 && status < 600 ? status : 500;
+    if (safeStatus >= 500) console.error("[Server] Erro não tratado:", error instanceof Error ? error.message : "erro");
+    res.status(safeStatus).json({ ok: false, code: safeStatus === 400 ? "bad_request" : "internal_error", error: safeStatus === 400 ? "Requisição inválida." : "Erro interno do servidor." });
+  });
   return app;
 }
 
@@ -45,6 +62,6 @@ async function startServer() {
 const apiApp = createApiApp();
 export default apiApp;
 
-if (process.env.VERCEL !== "1") {
+if (process.env.VERCEL !== "1" && !process.env.VITEST) {
   startServer().catch(error => { console.error(error); process.exit(1); });
 }

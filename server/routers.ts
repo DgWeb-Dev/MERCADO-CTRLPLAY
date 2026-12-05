@@ -34,11 +34,8 @@ import {
   updateProfile,
   validatePickup,
 } from "./supabase";
-import { systemRouter } from "./_core/systemRouter";
 
 export const appRouter = router({
-  system: systemRouter,
-
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

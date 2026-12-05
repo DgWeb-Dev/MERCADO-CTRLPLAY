@@ -10,11 +10,11 @@ No primeiro acesso autenticado, o servidor cria ou vincula o registro comercial 
 
 ## Sessão
 
-- Cookie oficial da aplicação: `webdev_app_session`.
+- Cookie oficial da aplicação: `ctrlplay_session` (30 dias).
 - Assinatura: JWT HS256 com `APP_SESSION_SECRET`, usado apenas como segredo da sessão da aplicação.
-- Identidade no JWT: prefixo `supabase:<auth-user-id>`, nome e e-mail.
-- Cookie: `httpOnly`, `Secure`, `SameSite=None`, `Path=/`, compatível com Preview HTTPS embutido.
-- Supabase `service_role`: usado exclusivamente no servidor para chamar o Supabase Auth e a API administrativa; nunca é enviado ao navegador.
+- Identidade no JWT: prefixo `supabase:<auth-user-id>`, nome e e-mail, e `appId` fixo `mercado-ctrlplay`.
+- Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/` e `Secure` em produção/HTTPS (na Vercel sempre).
+- Chave secreta do Supabase (`SUPABASE_SERVICE_ROLE_KEY`): usada exclusivamente no servidor. Chaves novas `sb_secret_...` vão só no cabeçalho `apikey`; chaves legadas (JWT `eyJ...`) também em `Authorization: Bearer`. Nunca é enviada ao navegador.
 - Logout: procedure `auth.logout`, limpeza do cookie e invalidação da consulta `auth.me`.
 - A sessão é consultada pelo servidor em `auth.me`; `localStorage` e `sessionStorage` não concedem acesso.
 

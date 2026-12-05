@@ -14,15 +14,13 @@ function createAuthContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] }
   const clearedCookies: CookieCall[] = [];
 
   const user: AuthenticatedUser = {
-    id: 1,
-    openId: "sample-user",
+    openId: "supabase:sample-user",
     email: "sample@example.com",
     name: "Sample User",
-    loginMethod: "manus",
-    role: "user",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    lastSignedIn: new Date(),
+    loginMethod: "email",
+    profileId: "profile-1",
+    businessRole: "customer",
+    profile: { id: "profile-1", manus_open_id: "supabase:sample-user", full_name: "Sample User", email: "sample@example.com", phone: null, role: "customer", is_active: true },
   };
 
   const ctx: TrpcContext = {
@@ -54,7 +52,7 @@ describe("auth.logout", () => {
     expect(clearedCookies[0]?.options).toMatchObject({
       maxAge: -1,
       secure: true,
-      sameSite: "none",
+      sameSite: "lax",
       httpOnly: true,
       path: "/",
     });

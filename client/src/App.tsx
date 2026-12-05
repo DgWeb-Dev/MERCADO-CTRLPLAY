@@ -13,7 +13,6 @@ import EmployeePortal from "./pages/EmployeePortal";
 import AdminPortal from "./pages/AdminPortal";
 import EmailConfirmedPage from "./pages/EmailConfirmedPage";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { startLogin } from "./const";
 
 type ProtectedRole = "customer" | "employee" | "admin";
 
@@ -52,7 +51,7 @@ function RouteLoading({ message }: { message: string }) {
 
 function AccessDenied({ title, text, actionLabel = "Ir para o início", onAction }: { title: string; text: string; actionLabel?: string; onAction?: () => void }) {
   const [, setLocation] = useLocation();
-  return <main className="grid min-h-screen place-items-center bg-[#f4f8fc] px-6"><div className="w-full max-w-lg rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-[0_24px_80px_rgba(8,44,82,0.1)]"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-600"><ShieldAlert className="h-7 w-7" /></div><h1 className="mt-6 text-2xl font-black text-[#082c52]">{title}</h1><p className="mt-3 text-sm leading-6 text-slate-500">{text}</p><div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center"><button onClick={onAction ?? (() => setLocation("/"))} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#082c52] px-4 py-3 text-sm font-bold text-white"><ArrowLeft className="h-4 w-4" />{actionLabel}</button><button onClick={() => { try { startLogin(); } catch { setLocation("/login"); } }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d7e7f5] px-4 py-3 text-sm font-bold text-[#0f5e98]"><LogIn className="h-4 w-4" />Trocar de conta</button></div></div></main>;
+  return <main className="grid min-h-screen place-items-center bg-[#f4f8fc] px-6"><div className="w-full max-w-lg rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-[0_24px_80px_rgba(8,44,82,0.1)]"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-600"><ShieldAlert className="h-7 w-7" /></div><h1 className="mt-6 text-2xl font-black text-[#082c52]">{title}</h1><p className="mt-3 text-sm leading-6 text-slate-500">{text}</p><div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center"><button onClick={onAction ?? (() => setLocation("/"))} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#082c52] px-4 py-3 text-sm font-bold text-white"><ArrowLeft className="h-4 w-4" />{actionLabel}</button><button onClick={() => setLocation("/login")} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d7e7f5] px-4 py-3 text-sm font-bold text-[#0f5e98]"><LogIn className="h-4 w-4" />Trocar de conta</button></div></div></main>;
 }
 
 function Router() {

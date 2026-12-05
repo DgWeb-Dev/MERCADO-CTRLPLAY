@@ -20,7 +20,6 @@
 - [x] Rotas principais, shells por papel, estados vazios, loading, erro e sucesso existem para cliente, funcionário e administração.
 - [x] Navegação administrativa inclui dashboard, produtos/estoque, pedidos, equipe/perfis, auditoria e configurações.
 - [x] Controles principais foram ligados a queries/mutations reais ou exibem estado explícito de indisponibilidade; não há gateway externo fingido como integrado.
-- [x] `/manus-routes.json` lista as rotas de produto e responde como JSON, separado das APIs e assets.
 
 ## Etapa 04 — Autenticação e permissões
 

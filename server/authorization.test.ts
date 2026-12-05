@@ -7,7 +7,6 @@ import type { BusinessRole } from "./supabase";
 type RoleContextOptions = { role: BusinessRole; active?: boolean };
 
 function createRoleContext({ role, active = true }: RoleContextOptions): TrpcContext {
-  const now = new Date();
   const profile = {
     id: `${role}-profile-00000000-0000-0000-0000-000000000000`,
     manus_open_id: `${role}-open-id`,
@@ -20,15 +19,10 @@ function createRoleContext({ role, active = true }: RoleContextOptions): TrpcCon
 
   return {
     user: {
-      id: 1,
       openId: profile.manus_open_id,
       email: profile.email,
       name: profile.full_name,
-      loginMethod: "manus",
-      role: "user",
-      createdAt: now,
-      updatedAt: now,
-      lastSignedIn: now,
+      loginMethod: "email",
       profileId: profile.id,
       businessRole: role,
       profile,

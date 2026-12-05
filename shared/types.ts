@@ -1,7 +1,13 @@
 /**
- * Unified type exports
- * Import shared types from this single entry point.
+ * Tipos compartilhados entre cliente e servidor.
  */
-
-export type * from "../drizzle/schema";
 export * from "./_core/errors";
+
+/** Usuário autenticado pela sessão da aplicação (identidade vem do Supabase Auth). */
+export type User = {
+  /** Identificador estável: `supabase:<uuid do Supabase Auth>`. */
+  openId: string;
+  name: string | null;
+  email: string | null;
+  loginMethod: string | null;
+};

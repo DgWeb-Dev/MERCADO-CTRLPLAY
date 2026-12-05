@@ -1,11 +1,14 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
-import type { User } from "../drizzle/schema";
+import type { User } from "@shared/types";
 import { ENV } from "./_core/env";
+import { supabaseServerHeaders } from "./_core/supabaseHeaders";
 
 export type BusinessRole = "customer" | "employee" | "admin";
 
 export type BusinessProfile = {
   id: string;
+  // Nome histórico da coluna no Supabase (profiles.manus_open_id). Guarda `supabase:<uuid>`.
+  // Renomear exige migração de banco, que só deve ser feita com autorização explícita.
   manus_open_id: string;
   full_name: string | null;
   email: string | null;
@@ -121,8 +124,7 @@ async function request<T>(
   const response = await fetch(endpoint, {
     method: options.method ?? "GET",
     headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+      ...supabaseServerHeaders(key),
       "Content-Type": "application/json",
       Accept: "application/json",
       Prefer: options.prefer ?? "return=representation",

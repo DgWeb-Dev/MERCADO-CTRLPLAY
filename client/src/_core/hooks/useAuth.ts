@@ -33,11 +33,6 @@ export function useAuth(_options?: UseAuthOptions) {
       if (error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED") return;
       throw error;
     } finally {
-      try {
-        sessionStorage.removeItem("manus-cookie");
-      } catch {
-        // sessionStorage may be unavailable in restricted browser contexts.
-      }
       utils.auth.me.setData(undefined, null);
       await utils.auth.me.invalidate();
     }

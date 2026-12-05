@@ -1,5 +1,4 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { startLogin } from "@/const";
 import { AlertCircle, BarChart3, Boxes, ClipboardCheck, FileClock, Loader2, LogOut, Menu, PackageSearch, Settings2, ShieldCheck, ShoppingBag, ShoppingCart, UserRound, Users, X } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -43,5 +42,5 @@ export function PortalShell({ role, children }: { role: "customer" | "employee" 
 }
 
 export function LoginCard({ title = "Entre para continuar", description = "Acesse sua conta para acompanhar compras e retirada com segurança." }: { title?: string; description?: string }) {
-  return <div className="mx-auto max-w-md rounded-3xl border border-[#d7e7f5] bg-white p-8 text-center shadow-[0_20px_60px_rgba(8,44,82,0.08)]"><img src="/brand/mercado-ctrl-play-transparent.png" alt="Mercado CTRL+PLAY" className="mx-auto h-16 w-28 object-contain" /><h2 className="mt-6 text-2xl font-black tracking-tight">{title}</h2><p className="mt-3 text-sm leading-6 text-slate-500">{description}</p><button onClick={() => startLogin()} className="mt-7 w-full rounded-xl bg-[#f97316] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#c2410c]">Entrar com minha conta</button></div>;
+  return <div className="mx-auto max-w-md rounded-3xl border border-[#d7e7f5] bg-white p-8 text-center shadow-[0_20px_60px_rgba(8,44,82,0.08)]"><img src="/brand/mercado-ctrl-play-transparent.png" alt="Mercado CTRL+PLAY" className="mx-auto h-16 w-28 object-contain" /><h2 className="mt-6 text-2xl font-black tracking-tight">{title}</h2><p className="mt-3 text-sm leading-6 text-slate-500">{description}</p><button onClick={() => { window.location.href = "/login"; }} className="mt-7 w-full rounded-xl bg-[#f97316] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#c2410c]">Entrar com minha conta</button></div>;
 }

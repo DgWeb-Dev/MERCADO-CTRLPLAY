@@ -1,5 +1,5 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
-import type { User } from "../../drizzle/schema";
+import type { User } from "@shared/types";
 import { sdk } from "./sdk";
 import { ensureBusinessProfile, type BusinessProfile, type BusinessRole } from "../supabase";
 

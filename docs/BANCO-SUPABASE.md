@@ -14,7 +14,7 @@ As RPCs transacionais do domínio são `SECURITY DEFINER`, mas a migração `000
 
 ## Integridade e isolamento
 
-- `ensureBusinessProfile` associa a identidade Supabase por `manus_open_id` (identificador interno legado, com valor `supabase:<id>`) e cria cliente somente no primeiro acesso autenticado; quando possível, vincula um perfil existente pelo e-mail para evitar duplicação.
+- `ensureBusinessProfile` associa a identidade Supabase por `manus_open_id` (nome histórico da coluna; guarda `supabase:<id>`. Renomear exige migração e só deve ser feito com autorização explícita) e cria cliente somente no primeiro acesso autenticado; quando possível, vincula um perfil existente pelo e-mail para evitar duplicação.
 - Consultas do cliente filtram pedidos e notificações pelo `profileId` resolvido no servidor.
 - Criação de pedido calcula snapshot, total, reserva de estoque, token e idempotência via RPC.
 - Triggers, constraints, foreign keys e índices de relacionamento foram versionados nas migrações `0001` a `0007`.

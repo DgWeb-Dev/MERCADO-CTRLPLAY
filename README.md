@@ -1,14 +1,21 @@
-# Mercado CTRL PLAY
+# Mercado CTRL+PLAY
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+Loja online com retirada por token seguro. React 19 + Vite + Tailwind no front; Express + tRPC no servidor; **Supabase** (Auth e banco) e **Vercel** (hospedagem). Nenhum outro serviço externo.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## Comandos
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+- `pnpm dev`: servidor de desenvolvimento (porta 3000 ou `PORT`).
+- `pnpm build` / `pnpm start`: gera `dist/` e serve `dist/index.js` + `dist/public/`.
+- `pnpm check` / `pnpm test`: tipos e testes.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+## Variáveis de ambiente
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+Veja `.env.public.example` e `.env.secrets.example`.
+
+- **Na Vercel**: Settings > Environment Variables (ambiente *Production*), depois faça um novo deploy.
+- **Local**: copie os modelos para `.env.public.local` e `.env.secrets.local` (ambos ignorados pelo Git).
+
+Obrigatórias: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_SESSION_SECRET`, `PICKUP_TOKEN_SECRET`.
+`GET /api/health` mostra `ready: true/false` e os NOMES (nunca os valores) do que estiver faltando.
+
+Segredos ficam só no servidor. Nunca use prefixo `VITE_` neles.

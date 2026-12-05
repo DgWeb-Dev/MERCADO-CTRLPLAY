@@ -7,7 +7,7 @@ O Mercado CTRL PLAY é uma operação de mercado online sem atendimento presenci
 ## Arquitetura técnica
 
 - Frontend: React + TypeScript + Vite, com rotas por perfil e componentes reutilizáveis do starter.
-- Backend: Express + tRPC, preservando a autenticação Manus OAuth do starter e transformando a identidade OAuth em um usuário de negócio com papel `customer`, `employee` ou `admin`.
+- Backend: Express + tRPC, usando Supabase Auth (e-mail e senha) e transformando a identidade autenticada em um usuário de negócio com papel `customer`, `employee` ou `admin`.
 - Banco de dados: Supabase Postgres como fonte de verdade do domínio. O acesso da aplicação será somente pelo servidor, usando `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` protegidos; a chave de serviço nunca chega ao navegador.
 - Segurança: tokens de retirada com assinatura HMAC, uso único, validade curta configurável, auditoria de tentativas de validação, separação de permissões por papel e idempotência nas transições de pedido. A autorização do domínio usa exclusivamente o papel ativo em `profiles` no Supabase; `users` legado do starter não concede acesso.
 - Persistência: produtos, categorias, estoque, usuários, endereços, pedidos, itens, pagamentos, tokens, retiradas, funcionários e auditoria.
@@ -36,7 +36,7 @@ A identidade adotada é a do logo enviado pelo usuário: azul profundo e azul m�
 
 ### Atualização da experiência de entrada e interação
 
-A rota `/` é a primeira tela de autenticação para visitantes, com rotas explícitas `/login` e `/cadastro`. Entrar e criar conta usam Manus OAuth real; o primeiro login cria o perfil `customer` no Supabase e não existe formulário de senha local. A tela comunica que recuperação de acesso pertence ao provedor Manus, mostra loading/erro/conta inativa e exibe o crédito “Feito por Diego G. · DgWebDev” com link para `https://github.com/DgWeb-Dev`.
+A rota `/` é a primeira tela de autenticação para visitantes, com rotas explícitas `/login` e `/cadastro`. Entrar e criar conta usam o Supabase Auth; o primeiro login cria o perfil `customer` no Supabase e não existe formulário de senha local. A tela comunica que recuperação de acesso pertence ao provedor Manus, mostra loading/erro/conta inativa e exibe o crédito “Feito por Diego G. · DgWebDev” com link para `https://github.com/DgWeb-Dev`.
 
 O movimento visual é discreto e funcional: cada rota entra com fade/elevação curta, a logo pulsa nos estados de carregamento e o carrinho usa um botão flutuante com contador e gaveta lateral. A preferência `prefers-reduced-motion` desativa as animações. O carrinho continua em memória no frontend, enquanto total, pedido, reserva e pagamentos continuam confirmados no servidor.
 
@@ -47,7 +47,7 @@ O movimento visual é discreto e funcional: cada rota entra com fade/elevação 
 - `client/src/pages/admin`: visão geral, catálogo, estoque, pedidos, usuários, auditoria e configurações.
 - `client/src/components`: shell, navegação por perfil, cartões de status, token seguro, tabelas e feedback.
 - `server`: routers tRPC, autorização, pedidos, tokens e consultas.
-- `server/_core`: infraestrutura existente de sessão, OAuth, tRPC e servidor.
+- `server/_core`: sessão (JWT em cookie HttpOnly), tRPC e servidor Express.
 - `drizzle`: somente compatibilidade do starter; o domínio será persistido no Supabase via camada de acesso server-side.
 - `supabase/migrations`: migrações SQL versionadas do domínio.
 - `shared`: tipos e contratos compartilhados.
